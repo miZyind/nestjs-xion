@@ -28,7 +28,7 @@
     "passport": "^0.7.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "typeorm": "^1.1.3"
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -40,7 +40,7 @@
   "resolutions": {
     "**/eslint-plugin-react/minimatch": "^3.1.5",
     "**/npm/**/glob": "^14.0.6",
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.10"
   },
   "keywords": [
     "nestjs",
