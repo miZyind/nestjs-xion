@@ -18,6 +18,7 @@ import type {
   ObjectLiteral,
   Repository,
   SelectQueryBuilder,
+  WhereExpressionBuilder,
 } from 'typeorm';
 import type { StandardList } from '../model';
 import type {
@@ -287,7 +288,7 @@ export class CRUDService<T extends ObjectLiteral> {
   }
 
   private setSearchFieldObjectCondition(
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
     condition: SConditionKey,
     field: string,
     object: SCondition | null,
@@ -335,18 +336,18 @@ export class CRUDService<T extends ObjectLiteral> {
 
               if (orKeys.length === MIN_COLUMN_CHAIN_LENGTH) {
                 this.setSearchFieldObjectCondition(
-                  qb as SelectQueryBuilder<T>,
+                  qb,
                   condition,
                   field,
                   object.$or as SCondition,
                 );
               } else {
                 this.builderAddBrackets(
-                  qb as SelectQueryBuilder<T>,
+                  qb,
                   condition,
                   new Brackets((qb2) => {
                     this.setSearchFieldObjectCondition(
-                      qb2 as SelectQueryBuilder<T>,
+                      qb2,
                       '$or',
                       field,
                       object.$or as SCondition,
@@ -356,7 +357,7 @@ export class CRUDService<T extends ObjectLiteral> {
               }
             } else {
               this.builderSetWhere(
-                qb as SelectQueryBuilder<T>,
+                qb,
                 condition,
                 field,
                 value,
@@ -370,7 +371,7 @@ export class CRUDService<T extends ObjectLiteral> {
   }
 
   private builderSetWhere(
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
     condition: SConditionKey,
     field: string,
     value: unknown,
@@ -395,7 +396,7 @@ export class CRUDService<T extends ObjectLiteral> {
   }
 
   private builderAddBrackets(
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
     condition: SConditionKey,
     brackets: Brackets,
   ): void {
@@ -403,7 +404,7 @@ export class CRUDService<T extends ObjectLiteral> {
   }
 
   private setSearchCondition(
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
     search: SCondition,
     condition: SConditionKey = '$and',
   ): void {
@@ -424,11 +425,7 @@ export class CRUDService<T extends ObjectLiteral> {
           condition,
           new Brackets((qb) => {
             search.$and?.forEach((item) => {
-              this.setSearchCondition(
-                qb as SelectQueryBuilder<T>,
-                item,
-                '$and',
-              );
+              this.setSearchCondition(qb, item, '$and');
             });
           }),
         );
@@ -451,11 +448,7 @@ export class CRUDService<T extends ObjectLiteral> {
             condition,
             new Brackets((qb) => {
               search.$or?.forEach((item) => {
-                this.setSearchCondition(
-                  qb as SelectQueryBuilder<T>,
-                  item,
-                  '$or',
-                );
+                this.setSearchCondition(qb, item, '$or');
               });
             }),
           );
@@ -473,18 +466,13 @@ export class CRUDService<T extends ObjectLiteral> {
 
                 if (typeof value === 'object') {
                   this.setSearchFieldObjectCondition(
-                    qb as SelectQueryBuilder<T>,
+                    qb,
                     '$and',
                     field,
                     value as SCondition,
                   );
                 } else {
-                  this.builderSetWhere(
-                    qb as SelectQueryBuilder<T>,
-                    '$and',
-                    field,
-                    value,
-                  );
+                  this.builderSetWhere(qb, '$and', field, value);
                 }
               } else if (search.$or?.length === MIN_COLUMN_CHAIN_LENGTH) {
                 const [target] = search.$or;
@@ -492,15 +480,11 @@ export class CRUDService<T extends ObjectLiteral> {
                 this.setSearchCondition(builder, target, '$and');
               } else {
                 this.builderAddBrackets(
-                  qb as SelectQueryBuilder<T>,
+                  qb,
                   '$and',
                   new Brackets((qb2) => {
                     search.$or?.forEach((item) => {
-                      this.setSearchCondition(
-                        qb2 as SelectQueryBuilder<T>,
-                        item,
-                        '$or',
-                      );
+                      this.setSearchCondition(qb2, item, '$or');
                     });
                   }),
                 );
@@ -537,18 +521,13 @@ export class CRUDService<T extends ObjectLiteral> {
 
             if (typeof value === 'object') {
               this.setSearchFieldObjectCondition(
-                qb as SelectQueryBuilder<T>,
+                qb,
                 '$and',
                 field,
                 value as SCondition,
               );
             } else {
-              this.builderSetWhere(
-                qb as SelectQueryBuilder<T>,
-                '$and',
-                field,
-                value,
-              );
+              this.builderSetWhere(qb, '$and', field, value);
             }
           });
         }),
@@ -712,7 +691,7 @@ export class CRUDService<T extends ObjectLiteral> {
   private setAndWhere(
     cond: QueryFilter,
     i: string,
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
   ): void {
     const { str, params } = this.mapOperatorsToQuery(cond, `andWhere${i}`);
 
@@ -722,7 +701,7 @@ export class CRUDService<T extends ObjectLiteral> {
   private setOrWhere(
     cond: QueryFilter,
     i: string,
-    builder: SelectQueryBuilder<T>,
+    builder: WhereExpressionBuilder,
   ): void {
     const { str, params } = this.mapOperatorsToQuery(cond, `orWhere${i}`);
 
