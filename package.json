@@ -14,9 +14,9 @@
   },
   "engines": {
     "node": ">=26",
-    "yarn": "1.22.22"
+    "npm": ">=11"
   },
-  "packageManager": "yarn@1.22.22",
+  "packageManager": "npm@11.21.3",
   "dependencies": {
     "@nestjs/common": "^12.7.6",
     "@nestjs/config": "^12.1.2",
@@ -33,14 +33,14 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
-    "eslint-plugin-mizyind": "^9.0.11",
+    "eslint-plugin-mizyind": "^9.1.2",
     "semantic-release": "^26.0.3",
     "typescript": "^6.0.3"
   },
-  "resolutions": {
-    "**/eslint-plugin-react/minimatch": "^3.1.5",
-    "**/npm/**/glob": "^14.0.6",
-    "minimatch": "^11.0.10"
+  "overrides": {
+    "eslint-plugin-react": {
+      "eslint": "^10.16.0"
+    }
   },
   "keywords": [
     "nestjs",
